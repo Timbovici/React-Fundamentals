@@ -1,15 +1,16 @@
-import { Center, Heading, Image, Button, Text, Box, SimpleGrid, Badge, Stack } from '@chakra-ui/react';
+import { Flex, Heading, Image, Button, Text, Box, SimpleGrid, Badge, Stack } from '@chakra-ui/react';
 
 export const RecipePage = ({ item, clickFn, isDark, toggleDark }) => {
   return (
-    <Center flexDir="column" bg={isDark ? "gray.900" : "orange.50"} minH="100vh" p={{ base: 4, md: 8 }}>
+    // FIX: Flex in plaats van Center gebruikt, zodat lange recepten niet aan de bovenkant buiten beeld vallen!
+    <Flex flexDir="column" alignItems="center" bg={isDark ? "gray.900" : "orange.50"} minH="100vh" p={{ base: 4, md: 8 }}>
       
       <Stack direction="row" mb={8} w="100%" maxW="1000px" justify="space-between">
         <Button colorScheme="teal" onClick={() => clickFn()}>
           🡠 Terug naar overzicht
         </Button>
         <Button onClick={toggleDark}>
-          {isDark ? 'Light' : 'Dark'} Mode
+          Switch to {isDark ? 'Light' : 'Dark'} Mode
         </Button>
       </Stack>
 
@@ -87,6 +88,6 @@ export const RecipePage = ({ item, clickFn, isDark, toggleDark }) => {
           </Stack>
         </SimpleGrid>
       </Box>
-    </Center>
+    </Flex>
   );
 };

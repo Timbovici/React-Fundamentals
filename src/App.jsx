@@ -4,24 +4,24 @@ import { RecipePage } from './pages/RecipePage';
 
 export const App = () => {
   const [selectedItem, setSelectedItem] = useState();
-  const [isDark, setIsDark] = useState(false); // Onze veilige Dark Mode schakelaar
+  const [isDark, setIsDark] = useState(false);
 
-  if (selectedItem) {
-    return (
-      <RecipePage 
-        item={selectedItem} 
-        clickFn={setSelectedItem} 
-        isDark={isDark} 
-        toggleDark={() => setIsDark(!isDark)} 
-      />
-    );
-  }
+  //Fix 1: De functie netjes buiten de 'return' aanmaken
+  const toggleDark = () => setIsDark((prev) => !prev);
 
-  return (
+  //Fix 2: De 'ternary operator' ipv if-statement
+  return selectedItem ? (
+    <RecipePage 
+      item={selectedItem} 
+      clickFn={setSelectedItem} 
+      isDark={isDark} 
+      toggleDark={toggleDark} 
+    />
+  ) : (
     <RecipeListPage 
       clickFn={setSelectedItem} 
       isDark={isDark} 
-      toggleDark={() => setIsDark(!isDark)} 
+      toggleDark={toggleDark} 
     />
   );
 };

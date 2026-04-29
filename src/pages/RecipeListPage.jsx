@@ -14,7 +14,8 @@ export const RecipeListPage = ({ clickFn, isDark, toggleDark }) => {
   });
 
   return (
-    <Center flexDir="column" bg={isDark ? "gray.800" : "gray.100"} minH="100vh" p={8}>
+    // FIX: justifyContent="flex-start" zorgt dat de zoekbalk altijd netjes bovenaan blijft!
+    <Center flexDir="column" justifyContent="flex-start" bg={isDark ? "gray.800" : "gray.100"} minH="100vh" p={8}>
       
       <Button onClick={toggleDark} mb={4} alignSelf={{ base: "center", md: "flex-end" }}>
         Switch to {isDark ? 'Light' : 'Dark'} Mode
@@ -26,55 +27,66 @@ export const RecipeListPage = ({ clickFn, isDark, toggleDark }) => {
         placeholder="Zoek een recept of label (bijv. Vegan)..." 
         mb={8} 
         w={{ base: "100%", md: "400px" }} 
+        // FIX: Beter contrast voor de zoekbalk toegevoegd
         bg={isDark ? "gray.700" : "white"}
         color={isDark ? "white" : "black"}
+        _placeholder={{ color: isDark ? "gray.300" : "gray.500" }}
         onChange={(e) => setSearchQuery(e.target.value)} 
       />
       
-      <SimpleGrid columns={{ base: 1, md: 2, lg: 4 }} gap={6}>
-        {matchedRecipes.map((hit) => (
-          <Box 
-            key={hit.recipe.label}
-            bg={isDark ? "gray.700" : "white"}
-            borderRadius="xl" 
-            overflow="hidden" 
-            cursor="pointer" 
-            onClick={() => clickFn(hit.recipe)}
-            _hover={{ transform: "scale(1.05)", transition: "0.2s" }}
-            boxShadow="md" 
-          >
-            <Image src={hit.recipe.image} alt={hit.recipe.label} h="200px" w="100%" objectFit="cover" />
-            
-            <Box p={4}>
-              <Stack spacing={2} align="center">
-                <Text fontSize="xs" color="gray.500" textTransform="uppercase" fontWeight="bold">
-                  {hit.recipe.mealType}
-                </Text>
-                
-                <Text fontWeight="bold" fontSize="lg" textAlign="center" color={isDark ? "white" : "black"}>
-                  {hit.recipe.label}
-                </Text>
-
-                {/* DishType is weer helemaal terug! */}
-                {hit.recipe.dishType && (
-                  <Text fontSize="sm" color="gray.500">
-                    {hit.recipe.dishType}
+      {/* FIX: Als er 0 recepten overblijven, laat dan deze 'niet gevonden' melding zien */}
+      {matchedRecipes.length === 0 ? (
+        <Text fontSize="xl" color={isDark ? "gray.300" : "gray.600"} mt={8} textAlign="center">
+          Oeps! Er zijn geen recepten gevonden voor "{searchQuery}".
+        </Text>
+      ) : (
+        <SimpleGrid columns={{ base: 1, md: 2, lg: 4 }} gap={6} w="100%" maxW="1200px">
+          {matchedRecipes.map((hit) => (
+            <Box 
+              key={hit.recipe.label}
+              bg={isDark ? "gray.700" : "white"}
+              borderRadius="xl" 
+              overflow="hidden" 
+              cursor="pointer" 
+              onClick={() => clickFn(hit.recipe)}
+              _hover={{ transform: "scale(1.05)", transition: "0.2s" }}
+              boxShadow="md" 
+            >
+              <Image src={hit.recipe.image} alt={hit.recipe.label} h="200px" w="100%" objectFit="cover" />
+              
+              <Box p={4}>
+                <Stack spacing={2} align="center">
+                  
+                  {/* FIX: Contrast van mealType verhoogd (gray.300 in plaats van gray.500 in dark mode) */}
+                  <Text fontSize="xs" color={isDark ? "gray.300" : "gray.600"} textTransform="uppercase" fontWeight="bold">
+                    {hit.recipe.mealType}
                   </Text>
-                )}
+                  
+                  <Text fontWeight="bold" fontSize="lg" textAlign="center" color={isDark ? "white" : "black"}>
+                    {hit.recipe.label}
+                  </Text>
 
-                <Stack direction="row" justify="center" flexWrap="wrap">
-                  {hit.recipe.healthLabels.includes("Vegan") && (
-                    <Badge colorScheme="purple">Vegan</Badge>
+                  {/* FIX: Zelfde contrast fix voor het dishType */}
+                  {hit.recipe.dishType && (
+                    <Text fontSize="sm" color={isDark ? "gray.300" : "gray.600"}>
+                      {hit.recipe.dishType}
+                    </Text>
                   )}
-                  {hit.recipe.healthLabels.includes("Vegetarian") && (
-                    <Badge colorScheme="green">Vegetarian</Badge>
-                  )}
+
+                  <Stack direction="row" justify="center" flexWrap="wrap">
+                    {hit.recipe.healthLabels.includes("Vegan") && (
+                      <Badge colorScheme="purple">Vegan</Badge>
+                    )}
+                    {hit.recipe.healthLabels.includes("Vegetarian") && (
+                      <Badge colorScheme="green">Vegetarian</Badge>
+                    )}
+                  </Stack>
                 </Stack>
-              </Stack>
+              </Box>
             </Box>
-          </Box>
-        ))}
-      </SimpleGrid>
+          ))}
+        </SimpleGrid>
+      )}
     </Center>
   );
 };
